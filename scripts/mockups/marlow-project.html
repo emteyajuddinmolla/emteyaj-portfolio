@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Marlow Studio — Cove House</title>
+<link rel="stylesheet" href="mock.css" />
+<link rel="stylesheet" href="marlow.css" />
+<style>
+  .crumbs { padding: 15px 41px 0; display: flex; align-items: center; gap: 9px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .crumbs b { color: var(--soft); font-weight: 600; }
+  .title-row { display: flex; align-items: flex-end; justify-content: space-between; padding: 12px 41px 14px; }
+  .title-row h1 { font-family: var(--serif); font-weight: 400; font-size: 56px; line-height: 1; letter-spacing: -0.02em; margin-top: 8px; }
+  .title-row h1 em { font-style: italic; color: #8a6a45; }
+  .meta-strip { display: flex; gap: 0; padding-bottom: 4px; }
+  .meta-strip div { padding: 0 22px; border-left: 1px solid var(--line); }
+  .meta-strip div:first-child { border-left: 0; }
+  .meta-strip small { display: block; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .meta-strip strong { display: block; margin-top: 4px; font-family: var(--serif); font-size: 16px; font-weight: 400; white-space: nowrap; }
+  .hero-photo { margin: 0 41px; height: 238px; }
+  .hero-photo img { object-position: center 56%; }
+  .caption { display: flex; justify-content: space-between; padding: 9px 40px 0; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .body-grid { display: grid; grid-template-columns: 0.34fr 0.66fr; gap: 48px; padding: 17px 41px 0; }
+  .facts { border-top: 1px solid var(--ink); padding-top: 12px; }
+  .facts h3 { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+  .facts dl { display: grid; grid-template-columns: 84px 1fr; row-gap: 7px; font-size: 12.5px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { color: var(--soft); }
+  .facts blockquote { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); font-family: var(--serif); font-size: 16px; line-height: 1.4; font-style: italic; color: var(--soft); }
+  .essay { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .essay .lead { grid-column: 1 / -1; font-family: var(--serif); font-size: 21px; line-height: 1.34; letter-spacing: -0.005em; color: var(--ink); max-width: 640px; }
+  .essay p { font-size: 12.5px; line-height: 1.68; color: var(--soft); }
+  .gallery { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 14px; margin-top: 14px; }
+  .gallery .photo { height: 142px; }
+  .gallery .photo img { object-position: center 42%; }
+  .gallery .photo img { object-position: center 46%; }
+  .gallery .cap { margin-top: 7px; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .next { margin-top: 16px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 10px 41px; }
+  .next span { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .next strong { font-family: var(--serif); font-size: 21px; font-weight: 400; display: flex; align-items: center; gap: 12px; }
+  .next .icon { width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">MARLOW <em>&amp;</em> STUDIO</div>
+    <nav class="m-nav">
+      <span class="on">Projects</span>
+      <span>Practice</span>
+      <span>Journal</span>
+      <span>Contact</span>
+      <span class="enquire">Enquire</span>
+    </nav>
+  </header>
+
+  <div class="crumbs"><span>Projects</span><span>/</span><span>Residential</span><span>/</span><b>Cove House</b></div>
+
+  <div class="title-row">
+    <div>
+      <span class="kicker"><i></i>Residential · 2026</span>
+      <h1>Cove House</h1>
+    </div>
+    <div class="meta-strip">
+      <div><small>Location</small><strong>Cornwall, UK</strong></div>
+      <div><small>Year</small><strong>2026</strong></div>
+      <div><small>Area</small><strong>240 m²</strong></div>
+      <div><small>Status</small><strong>Completed</strong></div>
+    </div>
+  </div>
+
+  <div class="photo hero-photo">
+    <img src="assets/arch-exterior.svg" alt="Cove House exterior with concrete volumes and timber cladding" />
+  </div>
+  <div class="caption"><span>South elevation, late afternoon</span><span>Photography — concept study</span></div>
+
+  <div class="body-grid">
+    <aside class="facts">
+      <h3>The brief</h3>
+      <dl>
+        <dt>Client</dt><dd>Private</dd>
+        <dt>Scope</dt><dd>Full architectural service</dd>
+        <dt>Materials</dt><dd>Board-formed concrete, Douglas fir, glass</dd>
+        <dt>Contractor</dt><dd>Local build team</dd>
+        <dt>Completion</dt><dd>Spring 2026</dd>
+      </dl>
+      <blockquote>&ldquo;A house that sits low in the landscape and lets the weather do the talking.&rdquo;</blockquote>
+    </aside>
+
+    <div>
+      <div class="essay">
+        <p class="lead">Set into a sloping coastal field, Cove House is arranged as two quiet volumes that step down the land toward the sea.</p>
+        <p>The upper volume, clad in weathered Douglas fir, holds the sleeping and study spaces and cantilevers gently over the entrance. Below it, a long concrete plinth anchors the living spaces to the ground.</p>
+        <p>Deep window reveals frame the changing light and shelter the glazing from prevailing winds. Inside, a restrained palette of oak, lime plaster and board-formed concrete keeps attention on the view.</p>
+      </div>
+      <div class="gallery">
+        <div>
+          <div class="photo"><img src="assets/arch-interior.svg" alt="Living room with floor-to-ceiling window and oak floor" /></div>
+          <div class="cap">Living room, looking south</div>
+        </div>
+        <div>
+          <div class="photo"><img src="assets/arch-detail.svg" alt="Concrete stair detail with timber slat wall" /></div>
+          <div class="cap">Stair &amp; timber screen</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="next">
+    <span>Next project</span>
+    <strong>Orchard Barn <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></strong>
+  </div>
+</body>
+</html>

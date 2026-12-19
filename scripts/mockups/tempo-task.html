@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Tempo — Task detail</title>
+<link rel="stylesheet" href="mock.css" />
+<link rel="stylesheet" href="tempo.css" />
+<style>
+  .overlay { position: absolute; inset: 0; background: rgba(18,18,24,.44); z-index: 5; }
+  .panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 600px; background: #fff; z-index: 6;
+    box-shadow: -28px 0 70px rgba(10,10,14,.28); display: flex; flex-direction: column;
+  }
+  .p-top { display: flex; align-items: center; justify-content: space-between; padding: 13px 24px 10px; border-bottom: 1px solid var(--line-soft); }
+  .p-crumbs { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); }
+  .p-crumbs b { color: var(--soft); font-weight: 600; }
+  .p-crumbs .mono { font-family: "JetBrains Mono"; font-size: 11px; font-weight: 500; color: var(--muted); background: var(--canvas); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
+  .p-actions { display: flex; align-items: center; gap: 6px; }
+  .p-icon-btn { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .p-icon-btn .icon { width: 16px; height: 16px; }
+  .p-icon-btn.close { border: 1px solid var(--line); color: var(--soft); }
+  .p-body { flex: 1; min-height: 0; padding: 13px 24px 0; overflow: hidden; }
+  .p-labels { display: flex; align-items: center; gap: 8px; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 7px;
+    border: 1px solid var(--line); background: #fff; font-size: 11.5px; font-weight: 600; color: var(--soft);
+  }
+  .status-pill i { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); }
+  .status-pill .icon { width: 12px; height: 12px; color: var(--muted); }
+  .p-body h1 { margin-top: 8px; font-family: "Inter Tight"; font-size: 25px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.16; color: var(--ink); }
+  .p-desc { margin-top: 6px; font-size: 12.5px; line-height: 1.58; color: var(--soft); }
+  .criteria { margin-top: 5px; display: grid; gap: 1px; }
+  .criteria li { list-style: none; display: flex; gap: 8px; font-size: 12px; line-height: 1.5; color: var(--soft); }
+  .criteria li::before { content: ""; width: 4px; height: 4px; border-radius: 99px; background: #b9bbc6; margin-top: 6px; flex-shrink: 0; }
+
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 26px; margin-top: 11px; padding: 8px 14px; background: #faf9f7; border: 1px solid var(--line-soft); border-radius: 12px; }
+  .meta-row { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 12.5px; }
+  .meta-row > span:first-child { width: 74px; color: var(--muted); font-size: 11.5px; flex-shrink: 0; }
+  .meta-row strong { font-weight: 550; color: var(--ink); display: inline-flex; align-items: center; gap: 7px; }
+  .meta-row .icon { width: 14px; height: 14px; color: var(--muted); }
+  .meta-row .avatar { width: 21px; height: 21px; font-size: 8.5px; background: linear-gradient(135deg, #a78bfa, #6d28d9); }
+  .flag { color: var(--accent-deep) !important; }
+  .flag .icon { color: var(--accent-deep); }
+
+  .section { margin-top: 10px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; }
+  .sec-head h4 { font-size: 12.5px; font-weight: 650; color: var(--ink); letter-spacing: -0.005em; display: flex; align-items: center; gap: 7px; }
+  .sec-head h4 span { font-weight: 550; color: var(--muted); font-size: 11.5px; }
+  .sec-head .progress-mini { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .progress-mini .track { width: 76px; height: 5px; border-radius: 99px; background: #eef0f4; overflow: hidden; }
+  .progress-mini .track i { display: block; width: 50%; height: 100%; border-radius: 99px; background: var(--ink); }
+  .subtasks { margin-top: 8px; border: 1px solid var(--line-soft); border-radius: 11px; overflow: hidden; }
+  .subtask { display: flex; align-items: center; gap: 9px; padding: 6px 11px; font-size: 12.5px; border-bottom: 1px solid var(--line-soft); color: var(--ink); }
+  .subtask:last-child { border-bottom: 0; background: #fff; }
+  .subtask .box { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #d3d4dc; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .subtask .box .icon { width: 11px; height: 11px; stroke-width: 2.6; color: #fff; }
+  .subtask.on .box { background: var(--accent); border-color: var(--accent); }
+  .subtask.on span { color: var(--muted); text-decoration: line-through; text-decoration-color: #c7c8d0; }
+  .subtask small { margin-left: auto; font-size: 10.5px; color: #b0b2bd; }
+  .add-subtask { padding: 6px 11px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 7px; background: #faf9f7; }
+  .add-subtask .icon { width: 13px; height: 13px; }
+
+  .attach-row { display: flex; gap: 8px; margin-top: 8px; }
+  .attach { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line-soft); border-radius: 9px; padding: 4px 10px 4px 6px; }
+  .attach .thumb { width: 28px; height: 28px; border-radius: 6px; background: #f2ede4; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .attach .thumb svg { width: 24px; height: 24px; }
+  .attach strong { display: block; font-size: 11.5px; font-weight: 600; line-height: 1.3; }
+  .attach span { font-size: 10px; color: var(--muted); }
+
+  .activity { margin-top: 10px; }
+  .act-tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--line-soft); padding-bottom: 0; }
+  .act-tabs span { font-size: 12.5px; font-weight: 550; color: var(--muted); padding-bottom: 8px; position: relative; }
+  .act-tabs span.on { color: var(--ink); font-weight: 650; }
+  .act-tabs span.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); border-radius: 2px; }
+  .comment { display: flex; gap: 10px; margin-top: 9px; }
+  .comment .avatar { width: 28px; height: 28px; font-size: 10px; flex-shrink: 0; }
+  .comment-body { flex: 1; min-width: 0; }
+  .comment-head { display: flex; align-items: baseline; gap: 7px; }
+  .comment-head strong { font-size: 12.5px; font-weight: 650; }
+  .comment-head span { font-size: 11px; color: var(--muted); }
+  .comment p { margin-top: 2px; font-size: 12.5px; line-height: 1.6; color: var(--soft); }
+  .comment-react { margin-top: 4px; display: flex; gap: 8px; }
+  .react { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 99px; border: 1px solid var(--line); font-size: 10.5px; font-weight: 550; color: var(--soft); background: #fff; }
+  .react.on { background: #fff0ec; border-color: #ffd2c8; color: var(--accent-deep); }
+  .p-foot { padding: 10px 24px 14px; border-top: 1px solid var(--line-soft); background: #fff; }
+  .composer { display: flex; gap: 9px; }
+  .composer .avatar { width: 28px; height: 28px; font-size: 10px; background: linear-gradient(135deg, #ffb36b, #ff6b4a); color: #2a140c; flex-shrink: 0; margin-top: 3px; }
+  .input-wrap { flex: 1; border: 1px solid var(--line); border-radius: 10px; background: #faf9f7; padding: 8px 10px 8px 12px; display: flex; align-items: center; gap: 8px; }
+  .input-wrap span { font-size: 12.5px; color: var(--muted); flex: 1; }
+  .send-btn { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px -1px rgba(255,107,74,.45); }
+  .send-btn .icon { width: 14px; height: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="brand-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M12 7v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>
+      tempo
+    </div>
+    <div class="ws"><span>A</span> Acme Studio <svg class="icon" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></div>
+    <div class="s-label">Workspace</div>
+    <div class="s-item"><svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>Home</div>
+    <div class="s-item"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg>My tasks <span class="badge">4</span></div>
+    <div class="s-item"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21a2 2 0 0 0 4 0"/></svg>Inbox</div>
+    <div class="s-label">Spaces</div>
+    <div class="s-item active"><i class="s-dot" style="background:#ff6b4a"></i>Website Redesign</div>
+    <div class="s-item"><i class="s-dot" style="background:#7c6cf2"></i>Mobile App</div>
+    <div class="s-item"><i class="s-dot" style="background:#2fbf8f"></i>Brand Refresh</div>
+    <div class="s-item"><i class="s-dot" style="background:#f5b53f"></i>Q1 Campaign</div>
+    <div class="s-label">Views</div>
+    <div class="s-item"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>Board</div>
+    <div class="s-item"><svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>List</div>
+    <div class="s-item"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>Calendar</div>
+    <div class="s-spacer"></div>
+    <div class="s-user">
+      <span class="avatar">AR</span>
+      <div><strong>Alex Rivera</strong><span>Product lead</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="crumbs">Spaces <span>/</span> <b>Website Redesign</b></div>
+      <div class="tb-right">
+        <div class="tb-search"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search <span class="kbd">⌘K</span></div>
+        <span class="avatar" style="width:32px;height:32px;font-size:11px;background:linear-gradient(135deg,#ffb36b,#ff6b4a);color:#2a140c">AR</span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="space-head">
+        <div>
+          <div class="space-title"><h1>Website Redesign</h1></div>
+          <div class="space-sub">12 tasks · 4 members · Due 24 Jan</div>
+        </div>
+        <div class="space-actions">
+          <button class="btn"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter</button>
+          <button class="btn primary"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New task</button>
+        </div>
+      </div>
+      <div class="tabs-row">
+        <div class="tabs"><span class="on">Board</span><span>List</span><span>Timeline</span><span>Calendar</span><span>Files</span></div>
+      </div>
+      <div class="board">
+        <div class="col">
+          <div class="col-head"><span class="col-dot" style="background:#9a9ca8"></span><strong>To do</strong><span class="col-count">4</span></div>
+          <div class="card"><div class="card-top"><span class="tag copy"><i></i>Content</span><span class="card-id">WEB-136</span></div><h3>Write launch announcement email</h3></div>
+          <div class="card"><div class="card-top"><span class="tag frontend"><i></i>Frontend</span><span class="card-id">WEB-131</span></div><h3>Build pricing page billing toggle</h3></div>
+          <div class="card"><div class="card-top"><span class="tag research"><i></i>Research</span><span class="card-id">WEB-140</span></div><h3>Interview five returning customers</h3></div>
+        </div>
+        <div class="col">
+          <div class="col-head"><span class="col-dot" style="background:#ff6b4a"></span><strong>In progress</strong><span class="col-count">3</span></div>
+          <div class="card"><div class="card-top"><span class="tag design"><i></i>Design</span><span class="card-id">WEB-142</span></div><h3>Refine checkout empty state illustration</h3></div>
+          <div class="card"><div class="card-top"><span class="tag frontend"><i></i>Frontend</span><span class="card-id">WEB-128</span></div><h3>Responsive navigation refactor</h3></div>
+          <div class="card"><div class="card-top"><span class="tag copy"><i></i>Content</span><span class="card-id">WEB-139</span></div><h3>Rewrite onboarding checklist copy</h3></div>
+        </div>
+        <div class="col">
+          <div class="col-head"><span class="col-dot" style="background:#18a878"></span><strong>Done</strong><span class="col-count">3</span></div>
+          <div class="card"><div class="card-top"><span class="tag frontend"><i></i>Frontend</span><span class="card-id">WEB-121</span></div><h3>Set up analytics events for signup flow</h3></div>
+          <div class="card"><div class="card-top"><span class="tag design"><i></i>Design</span><span class="card-id">WEB-119</span></div><h3>Homepage hero wireframes</h3></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay"></div>
+
+  <aside class="panel">
+    <div class="p-top">
+      <div class="p-crumbs">Website Redesign <span>/</span> <span class="mono">WEB-142</span></div>
+      <div class="p-actions">
+        <span class="p-icon-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>
+        <span class="p-icon-btn"><svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></span>
+        <span class="p-icon-btn close"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+      </div>
+    </div>
+
+    <div class="p-body">
+      <div class="p-labels">
+        <span class="tag design"><i></i>Design</span>
+        <span class="status-pill"><i></i>In progress <svg class="icon" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span>
+      </div>
+      <h1>Refine checkout empty state illustration</h1>
+      <p class="p-desc">Create a calmer empty state for checkout when a saved cart has expired. Keep the tone helpful rather than apologetic, and make the route back to the shop feel obvious.</p>
+      <ul class="criteria">
+        <li>Works in both light and dark themes using existing brand tokens</li>
+        <li>Single clear call to action — &ldquo;Browse the collection&rdquo; — in coral</li>
+      </ul>
+
+      <div class="meta-grid">
+        <div class="meta-row"><span>Assignee</span><strong><i class="avatar">LP</i>Lena Park</strong></div>
+        <div class="meta-row"><span>Due date</span><strong class="flag"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Today, 5:00 PM</strong></div>
+        <div class="meta-row"><span>Priority</span><strong class="flag"><svg class="icon" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>High</strong></div>
+        <div class="meta-row"><span>Reporter</span><strong><i class="avatar" style="background:linear-gradient(135deg,#ffb36b,#ff6b4a);color:#2a140c">AR</i>Alex Rivera</strong></div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head">
+          <h4>Subtasks <span>2 of 4 completed</span></h4>
+          <div class="progress-mini"><div class="track"><i></i></div>50%</div>
+        </div>
+        <div class="subtasks">
+          <div class="subtask on"><span class="box"><svg class="icon" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Sketch three illustration directions</span><small>Lena</small></div>
+          <div class="subtask on"><span class="box"><svg class="icon" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span>Pick palette from brand tokens</span><small>Lena</small></div>
+          <div class="subtask"><span class="box"></span><span>Export light &amp; dark SVG variants</span><small>Lena</small></div>
+          <div class="subtask"><span class="box"></span><span>Add spacing specs to Figma</span><small>Maya</small></div>
+          <div class="add-subtask"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add subtask</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h4>Attachments <span>2</span></h4></div>
+        <div class="attach-row">
+          <div class="attach">
+            <span class="thumb">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 9.5h14l-1.3 8.2a1.5 1.5 0 0 1-1.5 1.3H7.8a1.5 1.5 0 0 1-1.5-1.3L5 9.5Z" stroke="#c98f6d" stroke-width="1.6"/><path d="M8.5 9.5V8a3.5 3.5 0 0 1 7 0v1.5" stroke="#8a6a50" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <div><strong>checkout-empty-v3.fig</strong><span>Figma · 2.4 MB</span></div>
+          </div>
+          <div class="attach">
+            <span class="thumb" style="background:#eef0ff">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="#7c86e8" stroke-width="1.6"/><path d="M8 15l3-3.5 2.5 2.5L16 11" stroke="#7c86e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div><strong>spec-notes.md</strong><span>Markdown · 8 KB</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="activity">
+        <div class="act-tabs"><span class="on">Comments</span><span>Activity</span></div>
+        <div class="comment">
+          <span class="avatar" style="background:linear-gradient(135deg,#a78bfa,#6d28d9)">LP</span>
+          <div class="comment-body">
+            <div class="comment-head"><strong>Lena Park</strong><span>2 hours ago</span></div>
+            <p>Uploaded the second pass — went with the folded bag idea. Curious what you think of the warm grey background over the blue one?</p>
+            <div class="comment-react"><span class="react on">♥ 2</span><span class="react">Reply</span></div>
+          </div>
+        </div>
+        <div class="comment">
+          <span class="avatar" style="background:linear-gradient(135deg,#ffb36b,#ff6b4a);color:#2a140c">AR</span>
+          <div class="comment-body">
+            <div class="comment-head"><strong>Alex Rivera</strong><span>45 minutes ago</span></div>
+            <p>@Lena love it. Warm grey feels much calmer — let&rsquo;s keep coral only on the CTA so the empty state doesn&rsquo;t compete with it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-foot">
+      <div class="composer">
+        <span class="avatar">AR</span>
+        <div class="input-wrap">
+          <span>Write a reply…</span>
+          <button class="send-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

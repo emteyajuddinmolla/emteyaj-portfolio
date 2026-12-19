@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Open Graph card</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: "Inter Tight"; src: url("fonts/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: block; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: "Inter", system-ui, sans-serif; background: #f7f7f4; color: #14161a;
+    -webkit-font-smoothing: antialiased; position: relative;
+  }
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(20,22,26,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(20,22,26,.055) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 85% at 32% 38%, black 20%, transparent 82%);
+  }
+  .glow { position: absolute; right: -140px; top: -160px; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, rgba(67,56,202,.16), rgba(67,56,202,0) 68%); }
+  .wrap { position: absolute; inset: 0; padding: 58px 72px 52px; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 46px; height: 46px; border-radius: 12px; background: #14161a; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-family: "Inter Tight"; font-weight: 700; font-size: 23px; letter-spacing: -0.04em; position: relative;
+  }
+  .mark i { position: absolute; right: 8px; bottom: 8px; width: 7px; height: 7px; border-radius: 50%; background: #6366f1; }
+  .top-text strong { display: block; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+  .top-text span { display: block; font-family: "JetBrains Mono"; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #686e7a; margin-top: 2px; }
+  .middle { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .copy { max-width: 690px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-family: "JetBrains Mono"; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #4338ca; }
+  .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #4338ca; display: inline-block; }
+  h1 { margin-top: 20px; font-family: "Inter Tight"; font-weight: 640; font-size: 72px; line-height: 0.97; letter-spacing: -0.042em; }
+  h1 em { font-style: normal; color: #4338ca; }
+  .copy p { margin-top: 22px; font-size: 19px; line-height: 1.5; color: #3d424d; max-width: 560px; }
+
+  .visual { width: 356px; flex-shrink: 0; position: relative; padding-bottom: 6px; }
+  .window {
+    background: #fff; border: 1px solid #e4e4de; border-radius: 16px; box-shadow: 0 30px 60px -24px rgba(20,22,26,.28), 0 2px 6px rgba(20,22,26,.05);
+    overflow: hidden; transform: rotate(-1.6deg);
+  }
+  .bar { height: 30px; background: #f3f3ef; border-bottom: 1px solid #e4e4de; display: flex; align-items: center; gap: 5px; padding: 0 12px; }
+  .bar i { width: 7px; height: 7px; border-radius: 50%; background: #d3d4ce; display: block; }
+  .bar span { margin-left: auto; font-family: "JetBrains Mono"; font-size: 8.5px; color: #8c919c; }
+  .win-body { padding: 14px; display: grid; grid-template-columns: 70px 1fr; gap: 12px; }
+  .side { background: #f7f7f4; border-radius: 9px; padding: 9px 8px; display: flex; flex-direction: column; gap: 7px; }
+  .side i { display: block; height: 6px; border-radius: 4px; background: #ddddd6; }
+  .side i:first-child { background: #14161a; width: 60%; margin-bottom: 4px; }
+  .side i:nth-child(2) { background: #c7c9f5; width: 88%; }
+  .side i:nth-child(3) { width: 74%; }
+  .side i:nth-child(4) { width: 82%; }
+  .side i:nth-child(5) { width: 64%; }
+  .main { display: flex; flex-direction: column; gap: 8px; }
+  .krow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi { border: 1px solid #ecece7; border-radius: 9px; padding: 8px 9px; background: #fff; }
+  .kpi small { display: block; font-size: 7.5px; color: #8c919c; font-weight: 500; }
+  .kpi b { display: block; margin-top: 2px; font-family: "Inter Tight"; font-size: 15px; letter-spacing: -0.02em; }
+  .kpi em { font-style: normal; font-size: 7.5px; font-weight: 600; color: #12805c; }
+  .chart { border: 1px solid #ecece7; border-radius: 9px; padding: 9px 9px 7px; background: #fff; }
+  .chart small { display: block; font-size: 7.5px; color: #8c919c; font-weight: 500; margin-bottom: 7px; }
+  .bars { display: flex; align-items: flex-end; gap: 5px; height: 58px; }
+  .bars i { flex: 1; border-radius: 3px 3px 1px 1px; background: #e0e1fb; display: block; }
+  .bars i.on { background: #4338ca; }
+  .zoom {
+    width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  }
+
+  .bottom { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e4e4de; display: flex; align-items: center; justify-content: space-between; }
+  .pills { display: flex; gap: 7px; }
+  .pills span { font-size: 12.5px; font-weight: 550; color: #3d424d; border: 1px solid #dcdcd5; background: #fff; border-radius: 999px; padding: 6px 13px; }
+  .url { font-family: "JetBrains Mono"; font-size: 12px; letter-spacing: .03em; color: #686e7a; }
+</style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="top">
+      <div class="mark">E<i></i></div>
+      <div class="top-text">
+        <strong>Emteyaj Uddin Molla</strong>
+        <span>Full-stack web developer</span>
+      </div>
+    </div>
+
+    <div class="middle">
+      <div class="copy">
+        <span class="eyebrow"><i></i>Frontend · Backend · Deployment</span>
+        <h1>Websites &amp; web apps,<br />built <em>end to end.</em></h1>
+        <p>From clear, responsive interfaces to the databases and APIs behind them — one developer for the whole product.</p>
+      </div>
+
+      <div class="visual">
+        <div class="window">
+          <div class="bar"><i></i><i></i><i></i><span>app.example.com</span></div>
+          <div class="win-body">
+            <div class="side"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="main">
+              <div class="krow">
+                <div class="kpi"><small>Revenue</small><b>$48.2k</b><em>▲ 8.2%</em></div>
+                <div class="kpi"><small>Active users</small><b>2,418</b><em>▲ 3.1%</em></div>
+              </div>
+              <div class="chart">
+                <small>Monthly overview</small>
+                <div class="bars">
+                  <i style="height:36%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:61%"></i><i style="height:78%"></i><i class="on" style="height:92%"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="pills"><span>Frontend</span><span>Backend</span><span>Databases</span><span>APIs</span><span>Deployment</span></div>
+      <div class="url">emteyajuddinmolla.freedev.app</div>
+    </div>
+  </div>
+</body>
+</html>

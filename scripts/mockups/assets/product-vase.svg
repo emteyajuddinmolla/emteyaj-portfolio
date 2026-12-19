@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.36" r="0.85">
+      <stop offset="0" stop-color="#F4EDE2"/>
+      <stop offset="0.7" stop-color="#E8DDCC"/>
+      <stop offset="1" stop-color="#D7C8B2"/>
+    </radialGradient>
+    <linearGradient id="vase" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#CDBBA1"/>
+      <stop offset="0.3" stop-color="#F7EFE1"/>
+      <stop offset="0.62" stop-color="#EFE3D0"/>
+      <stop offset="1" stop-color="#C2AD90"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EFE4D2"/>
+      <stop offset="1" stop-color="#CDB79A"/>
+    </linearGradient>
+    <pattern id="speckles" width="44" height="44" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="11" r="1.6" fill="#A99476" opacity="0.55"/>
+      <circle cx="30" cy="26" r="1.2" fill="#9B8567" opacity="0.5"/>
+      <circle cx="17" cy="36" r="1.4" fill="#BCA788" opacity="0.6"/>
+      <circle cx="38" cy="7" r="1.1" fill="#968062" opacity="0.45"/>
+    </pattern>
+    <filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="blurSm"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.05"/></feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <path d="M0 0 H800 V280 C640 340 560 250 400 280 C240 310 160 250 0 300 Z" fill="#FFFDF7" opacity="0.35"/>
+
+  <!-- plinth -->
+  <rect x="150" y="700" width="500" height="180" fill="#E3D6C1"/>
+  <rect x="150" y="700" width="500" height="7" fill="#FBF4E7" opacity="0.8"/>
+  <rect x="112" y="880" width="576" height="120" fill="#CDBBA2"/>
+
+  <!-- shadows -->
+  <ellipse cx="404" cy="704" rx="150" ry="18" fill="#6D5A44" opacity="0.3" filter="url(#blurSm)"/>
+  <path d="M480 320 C560 400 590 560 560 700 L680 700 C660 560 630 420 540 330 Z" fill="#7B6750" opacity="0.13" filter="url(#blur)"/>
+
+  <!-- vase -->
+  <path d="M328 700 C262 632 258 520 300 442 C334 380 362 322 360 258 C359 230 350 208 336 196 L464 196 C450 208 441 230 440 258 C438 322 466 380 500 442 C542 520 538 632 472 700 Z" fill="url(#vase)"/>
+  <path d="M328 700 C262 632 258 520 300 442 C334 380 362 322 360 258 C359 230 350 208 336 196 L464 196 C450 208 441 230 440 258 C438 322 466 380 500 442 C542 520 538 632 472 700 Z" fill="url(#speckles)" opacity="0.95"/>
+  <ellipse cx="400" cy="196" rx="64" ry="15" fill="url(#top)"/>
+  <ellipse cx="400" cy="197" rx="48" ry="10" fill="#8C765B" opacity="0.8"/>
+  <path d="M320 648 C282 590 286 510 322 456" stroke="#FFFAF0" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.55"/>
+  <path d="M486 682 C528 622 534 540 506 474" stroke="#8D775C" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.2"/>
+  <ellipse cx="400" cy="690" rx="70" ry="8" fill="#7C6850" opacity="0.25"/>
+
+  <rect width="800" height="1000" filter="url(#grain)" opacity="0.8"/>
+</svg>

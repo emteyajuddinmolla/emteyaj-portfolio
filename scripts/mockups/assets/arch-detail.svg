@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" width="1400" height="900">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E7E0D4"/>
+      <stop offset="1" stop-color="#C9C0B1"/>
+    </linearGradient>
+    <linearGradient id="timber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BF8D5C"/>
+      <stop offset="1" stop-color="#91643C"/>
+    </linearGradient>
+    <linearGradient id="stair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#DDD6C9"/>
+      <stop offset="1" stop-color="#B4AA99"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF6E4" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFF6E4" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="blurSm"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.05"/></feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="1400" height="900" fill="url(#wall)"/>
+
+  <!-- timber slat wall, right -->
+  <rect x="880" y="0" width="520" height="900" fill="url(#timber)"/>
+  <g fill="#6B4727" opacity="0.5">
+    <rect x="880" y="0" width="5" height="900"/>
+    <rect x="936" y="0" width="6" height="900"/>
+    <rect x="994" y="0" width="5" height="900"/>
+    <rect x="1050" y="0" width="6" height="900"/>
+    <rect x="1108" y="0" width="5" height="900"/>
+    <rect x="1164" y="0" width="6" height="900"/>
+    <rect x="1222" y="0" width="5" height="900"/>
+    <rect x="1278" y="0" width="6" height="900"/>
+    <rect x="1336" y="0" width="5" height="900"/>
+  </g>
+  <g fill="#D9A873" opacity="0.22">
+    <rect x="888" y="0" width="10" height="900"/>
+    <rect x="946" y="0" width="9" height="900"/>
+    <rect x="1003" y="0" width="10" height="900"/>
+    <rect x="1060" y="0" width="10" height="900"/>
+    <rect x="1117" y="0" width="9" height="900"/>
+    <rect x="1174" y="0" width="10" height="900"/>
+    <rect x="1231" y="0" width="9" height="900"/>
+    <rect x="1288" y="0" width="10" height="900"/>
+    <rect x="1346" y="0" width="9" height="900"/>
+  </g>
+  <rect x="868" y="0" width="16" height="900" fill="#7C5A38"/>
+
+  <!-- foreground concrete stair flight, bottom-left to right -->
+  <g>
+    <path d="M0 560 H260 V640 H470 V720 H680 V800 H900 V900 H0 Z" fill="url(#stair)"/>
+    <path d="M0 560 H260 V578 H0 Z" fill="#F0EAE0" opacity="0.8"/>
+    <path d="M260 640 H470 V656 H260 Z" fill="#F0EAE0" opacity="0.6"/>
+    <path d="M470 720 H680 V734 H470 Z" fill="#F0EAE0" opacity="0.55"/>
+    <path d="M680 800 H900 V812 H680 Z" fill="#F0EAE0" opacity="0.5"/>
+    <rect x="0" y="578" width="260" height="82" fill="#9C9282" opacity="0.32"/>
+    <rect x="260" y="656" width="210" height="64" fill="#9C9282" opacity="0.3"/>
+    <rect x="470" y="734" width="210" height="66" fill="#9C9282" opacity="0.28"/>
+    <rect x="680" y="812" width="220" height="88" fill="#9C9282" opacity="0.26"/>
+  </g>
+
+  <!-- wall opening / light passage left -->
+  <rect x="70" y="60" width="360" height="420" fill="#F8F1E3"/>
+  <rect x="70" y="60" width="360" height="420" fill="url(#sun)" opacity="0.7"/>
+  <rect x="70" y="60" width="360" height="420" fill="none" stroke="#B9AF9E" stroke-width="10"/>
+  <line x1="250" y1="60" x2="250" y2="480" stroke="#B9AF9E" stroke-width="7"/>
+
+  <!-- light beam on floor -->
+  <path d="M70 480 L430 480 L700 900 L0 900 L0 640 Z" fill="url(#sun)" opacity="0.55"/>
+
+  <!-- slim black handrail -->
+  <g stroke="#1F1E1B" stroke-width="8" fill="none" stroke-linecap="round">
+    <line x1="0" y1="436" x2="880" y2="640"/>
+    <line x1="220" y1="482" x2="220" y2="560"/>
+    <line x1="500" y1="547" x2="500" y2="720"/>
+    <line x1="760" y1="609" x2="760" y2="800"/>
+  </g>
+  <g fill="#B9AF9E" opacity="0.5">
+    <ellipse cx="640" cy="700" rx="220" ry="26" filter="url(#blur)"/>
+  </g>
+
+  <!-- shadow cast by wall -->
+  <path d="M880 0 H940 L860 900 H760 Z" fill="#3F2F1F" opacity="0.18" filter="url(#blurSm)"/>
+
+  <rect width="1400" height="900" filter="url(#grain)" opacity="0.85"/>
+</svg>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Aster &amp; Oak — Product</title>
+<link rel="stylesheet" href="mock.css" />
+<link rel="stylesheet" href="aster.css" />
+<style>
+  .crumbs { padding: 18px 44px 0; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .crumbs b { color: var(--soft); font-weight: 500; }
+  .product-wrap { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 54px; padding: 16px 44px 0; }
+  .gallery { display: grid; grid-template-columns: 74px 1fr; gap: 14px; height: 556px; }
+  .thumbs { display: flex; flex-direction: column; gap: 10px; }
+  .thumb { height: 82px; width: 74px; border-radius: 2px; border: 1px solid transparent; overflow: hidden; padding: 3px; background: transparent; }
+  .thumb.on { border-color: var(--ink); }
+  .thumb .tile { width: 100%; height: 100%; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .zoom-a img { transform: scale(2.5); transform-origin: 50% 30%; }
+  .thumb .zoom-b img { transform: scale(2.5); transform-origin: 50% 70%; }
+  .main-shot { height: 556px; border-radius: 2px; }
+  .main-shot img { object-fit: cover; object-position: center 46%; }
+  .main-shot .chip { position: absolute; top: 16px; left: 16px; height: 26px; padding: 0 11px; background: var(--ink); color: #f6efe4; }
+  .shot-caption { position: absolute; right: 16px; bottom: 14px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); background: rgba(251,248,242,.86); padding: 6px 10px; }
+
+  .info { padding-top: 4px; }
+  .info .eyebrow { display: flex; align-items: center; gap: 10px; }
+  .info .eyebrow i { width: 22px; height: 1px; background: var(--accent); display: inline-block; }
+  .info h1 { font-family: var(--serif); font-size: 44px; font-weight: 400; line-height: 1.05; letter-spacing: -0.015em; margin-top: 10px; }
+  .price-row { display: flex; align-items: center; gap: 12px; margin-top: 13px; }
+  .price-row strong { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+  .price-row span { font-size: 11.5px; color: var(--muted); padding-left: 12px; border-left: 1px solid var(--line); }
+  .rating { margin-top: 11px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .stars { display: flex; gap: 2px; color: #b07a4f; }
+  .stars svg { width: 13px; height: 13px; fill: currentColor; }
+  .desc { margin-top: 13px; font-size: 13.5px; line-height: 1.65; color: var(--soft); max-width: 470px; }
+  .option { margin-top: 13px; }
+  .option-head { display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .option-head span { color: var(--muted); font-weight: 500; letter-spacing: .02em; text-transform: none; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+  .option-head b { font-weight: 600; color: var(--ink); }
+  .swatches-row { display: flex; align-items: center; gap: 11px; margin-top: 11px; }
+  .swatch { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(42,36,30,.14); position: relative; }
+  .swatch.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--ink); }
+  .swatch-label { margin-left: 6px; font-size: 12.5px; color: var(--soft); }
+  .sizes { display: flex; gap: 8px; margin-top: 11px; }
+  .size { height: 38px; padding: 0 18px; border: 1px solid var(--line); border-radius: 2px; background: transparent; font-size: 12px; font-weight: 550; letter-spacing: .04em; color: var(--soft); }
+  .size.on { border-color: var(--ink); background: var(--ink); color: #f8f2e8; }
+  .buy-row { display: flex; gap: 10px; margin-top: 16px; }
+  .qty { display: flex; align-items: center; height: 48px; border: 1px solid var(--line); border-radius: 2px; background: var(--paper); }
+  .qty button { width: 38px; height: 100%; font-size: 16px; color: var(--soft); }
+  .qty span { width: 26px; text-align: center; font-size: 13.5px; font-weight: 600; }
+  .buy-row .btn-dark { flex: 1; }
+  .wish { width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 2px; display: flex; align-items: center; justify-content: center; color: var(--soft); }
+  .wish .icon { width: 18px; height: 18px; }
+  .perks { display: flex; gap: 18px; margin-top: 13px; font-size: 11.5px; color: var(--muted); }
+  .perks span { display: inline-flex; align-items: center; gap: 6px; }
+  .perks .icon { width: 13px; height: 13px; }
+  .accordions { margin-top: 11px; border-top: 1px solid var(--line); }
+  .acc { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 550; color: var(--ink); }
+  .acc .icon { width: 15px; height: 15px; color: var(--muted); }
+  .acc-body { padding: 0 0 9px; border-bottom: 1px solid var(--line); font-size: 12.5px; line-height: 1.65; color: var(--soft); }
+  .acc-body b { color: var(--ink); font-weight: 600; }
+  .maker-note { margin-top: 9px; display: flex; gap: 10px; font-size: 11px; line-height: 1.55; color: var(--muted); }
+  .maker-note .icon { width: 16px; height: 16px; margin-top: 1px; color: var(--accent); }
+  .trust { height: 46px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 46px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .trust span { display: inline-flex; align-items: center; gap: 8px; }
+  .trust i { width: 4px; height: 4px; border-radius: 99px; background: var(--accent); display: inline-block; }
+</style>
+</head>
+<body>
+  <div class="announce"><span>Complimentary shipping on orders over $150</span><i></i><span>30-day returns on every order</span></div>
+  <header class="site-header">
+    <nav class="nav">
+      <span class="on">Shop</span>
+      <span>Collections</span>
+      <span>Journal</span>
+      <span>Our studio</span>
+    </nav>
+    <div class="wordmark">ASTER &amp; OAK</div>
+    <div class="header-right">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <svg class="icon" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
+      <span class="bag">Bag <b>1</b></span>
+    </div>
+  </header>
+
+  <div class="crumbs"><span>Shop</span><span>/</span><span>Vases</span><span>/</span><b>Ridge Vase</b></div>
+
+  <div class="product-wrap">
+    <div class="gallery">
+      <div class="thumbs">
+        <button class="thumb on"><span class="tile"><img src="assets/product-vase.svg" alt="" style="width:100%;height:100%;object-fit:cover" /></span></button>
+        <button class="thumb"><span class="tile zoom-a"><img src="assets/product-vase.svg" alt="" /></span></button>
+        <button class="thumb"><span class="tile zoom-b"><img src="assets/product-vase.svg" alt="" /></span></button>
+      </div>
+      <div class="tile main-shot">
+        <span class="chip">New glaze</span>
+        <img src="assets/product-vase.svg" alt="Ridge Vase in cream glaze" />
+        <span class="shot-caption">Cream glaze · Medium</span>
+      </div>
+    </div>
+
+    <div class="info">
+      <span class="eyebrow"><i></i>Stoneware · Small batch</span>
+      <h1>Ridge Vase</h1>
+      <div class="price-row">
+        <strong>$148.00</strong>
+        <span>Tax included. Shipping calculated at checkout.</span>
+      </div>
+      <div class="rating">
+        <span class="stars">
+          <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z"/></svg>
+        </span>
+        4.9 <span style="text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line)">128 reviews</span>
+      </div>
+      <p class="desc">A tall, softly ridged vase thrown by hand in speckled stoneware and finished in a warm cream glaze — for long branches or a quiet corner.</p>
+
+      <div class="option">
+        <div class="option-head"><b>Finish — <span>Cream</span></b><span>Glaze guide</span></div>
+        <div class="swatches-row">
+          <span class="swatch on" style="background:#eadfca"></span>
+          <span class="swatch" style="background:#c47556"></span>
+          <span class="swatch" style="background:#b7a184"></span>
+          <span class="swatch-label">Speckled cream</span>
+        </div>
+      </div>
+
+      <div class="option">
+        <div class="option-head"><b>Size</b><span>Size guide</span></div>
+        <div class="sizes">
+          <button class="size">Small · 24 cm</button>
+          <button class="size on">Medium · 32 cm</button>
+          <button class="size">Large · 40 cm</button>
+        </div>
+      </div>
+
+      <div class="buy-row">
+        <div class="qty">
+          <button aria-label="Decrease quantity">−</button>
+          <span>1</span>
+          <button aria-label="Increase quantity">+</button>
+        </div>
+        <button class="btn-dark">Add to bag — $148.00</button>
+        <button class="wish" aria-label="Save to wishlist">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+        </button>
+      </div>
+      <div class="perks">
+        <span><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Ships in 2–4 business days</span>
+        <span><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.4 3 8 7 9 4-1 7-4.6 7-9V6l-7-3Z"/></svg>Secure checkout</span>
+      </div>
+
+      <div class="accordions">
+        <div class="acc">Details &amp; dimensions <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></div>
+        <div class="acc-body"><b>Medium:</b> 32 cm tall, 17 cm wide at the widest point, 5 cm opening. Holds water comfortably with long stems. Each piece is signed by the maker on the base.</div>
+        <div class="acc">Care &amp; use <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+        <div class="acc">Shipping &amp; returns <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+      </div>
+
+      <div class="maker-note">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 21c0-7 4-12 9-14-1 8-4 12-9 14ZM12 21c0-5-3-9-8-10 1 6 3 9 8 10ZM12 21v-5"/></svg>
+        <span>Each piece is thrown by hand in small batches, so tone and speckle vary slightly from the photos. We think that&rsquo;s the good part.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="trust">
+    <span><i></i>Free shipping over $150</span>
+    <span><i></i>30-day easy returns</span>
+    <span><i></i>Plastic-free packaging</span>
+    <span><i></i>Made by independent studios</span>
+  </div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Marlow Studio — Home</title>
+<link rel="stylesheet" href="mock.css" />
+<link rel="stylesheet" href="marlow.css" />
+<style>
+  .hero { position: relative; margin: 0 40px; height: 366px; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,18,14,0) 55%, rgba(20,18,14,.45) 100%); }
+  .hero .photo { height: 100%; }
+  .hero .photo img { object-position: center 58%; }
+  .hero-tag {
+    position: absolute; left: 26px; bottom: 24px; z-index: 2; color: #fff; display: flex; align-items: flex-end; gap: 22px;
+  }
+  .hero-tag .num { font-family: var(--serif); font-size: 15px; opacity: .8; padding-bottom: 3px; }
+  .hero-tag h2 { font-family: var(--serif); font-size: 30px; font-weight: 400; letter-spacing: -0.005em; line-height: 1.1; }
+  .hero-tag p { margin-top: 4px; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; opacity: .82; }
+  .hero-count {
+    position: absolute; right: 26px; bottom: 24px; z-index: 2; color: #fff; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; display: flex; align-items: center; gap: 10px;
+  }
+  .hero-count i { width: 40px; height: 1px; background: rgba(255,255,255,.6); display: inline-block; }
+  .intro { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 56px; padding: 20px 40px 18px; align-items: end; border-bottom: 1px solid var(--line); }
+  .intro h1 { font-family: var(--serif); font-weight: 400; font-size: 35px; line-height: 1.12; letter-spacing: -0.015em; margin-top: 10px; }
+  .intro h1 em { font-style: italic; color: #8a6a45; }
+  .intro-right p { font-size: 13px; line-height: 1.62; color: var(--soft); max-width: 440px; }
+  .intro-right .arrow-link { margin-top: 12px; }
+  .work { padding: 14px 40px 0; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 26px; align-items: start; }
+  .work-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
+  .work-head h3 { font-family: var(--serif); font-weight: 400; font-size: 20px; }
+  .work-head span { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .work-card .photo { height: 146px; }
+  .work-card small { display: block; margin-top: 8px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .work-card strong { display: block; margin-top: 3px; font-family: var(--serif); font-size: 19px; font-weight: 400; }
+  .work-right .photo { height: 164px; }
+  .work-right .photo img { object-position: center 42%; }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">MARLOW <em>&amp;</em> STUDIO</div>
+    <nav class="m-nav">
+      <span class="on">Projects</span>
+      <span>Practice</span>
+      <span>Journal</span>
+      <span>Contact</span>
+      <span class="enquire">Enquire</span>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="photo">
+      <img src="assets/arch-exterior.svg" alt="Cove House — a low concrete and timber house in a coastal landscape" />
+    </div>
+    <div class="hero-tag">
+      <span class="num">01</span>
+      <div>
+        <h2>Cove House</h2>
+        <p>Residential · Cornwall, UK</p>
+      </div>
+    </div>
+    <div class="hero-count"><i></i>2026</div>
+  </section>
+
+  <section class="intro">
+    <div>
+      <span class="kicker"><i></i>Architecture &amp; interiors practice</span>
+      <h1>Quiet buildings shaped by light, material and the way people <em>actually live.</em></h1>
+    </div>
+    <div class="intro-right">
+      <p>Marlow Studio is a small architecture practice working on homes, studios and quiet commercial spaces across the UK. We believe good buildings are patient ones — rooted in their landscape and made to be lived in for decades.</p>
+      <a class="arrow-link" href="#">About the practice <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+
+  <section class="work" style="padding-bottom:18px">
+    <div>
+      <div class="work-head"><h3>Selected work</h3><span>2024 — 2026</span></div>
+      <a class="work-card" href="#">
+        <div class="photo"><img src="assets/arch-interior.svg" alt="Calm living room with a large window and lounge chair" /></div>
+        <small>Residential · Somerset</small>
+        <strong>Orchard Barn</strong>
+      </a>
+    </div>
+    <div class="work-right" style="padding-top:0">
+      <div class="work-head"><h3>In detail</h3><span>Materials</span></div>
+      <a class="work-card" href="#">
+        <div class="photo"><img src="assets/arch-detail.svg" alt="Concrete stair with timber slat wall and handrail" /></div>
+        <small>Detail study · Timber &amp; board-formed concrete</small>
+        <strong>A palette of three materials</strong>
+      </a>
+    </div>
+  </section>
+</body>
+</html>

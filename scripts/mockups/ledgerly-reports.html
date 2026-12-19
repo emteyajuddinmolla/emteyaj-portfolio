@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Ledgerly — Reports</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  :root {
+    --ink: #0f172a; --soft: #475569; --muted: #7c8799; --line: #e6e9ef; --bg: #f7f8fb;
+    --accent: #4f46e5; --accent-deep: #4338ca; --accent-soft: #eef0ff;
+  }
+  body { background: var(--bg); color: var(--ink); }
+  .app { display: flex; height: 900px; }
+  .sidebar { width: 228px; flex-shrink: 0; background: #fff; border-right: 1px solid var(--line); padding: 20px 14px 18px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px -2px rgba(79,70,229,.45); }
+  .brand-name { font-family: "Inter Tight"; font-weight: 650; font-size: 19px; letter-spacing: -0.02em; }
+  .ws-switch { margin-top: 18px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fbfcfe; }
+  .ws-logo { width: 26px; height: 26px; border-radius: 7px; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .ws-meta { flex: 1; line-height: 1.25; }
+  .ws-meta strong { display: block; font-size: 12.5px; font-weight: 600; }
+  .ws-meta span { font-size: 11px; color: var(--muted); }
+  .nav-label { margin: 22px 10px 8px; font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: #9aa3b2; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 500; color: #475569; margin-bottom: 2px; }
+  .nav-item .icon { width: 17px; height: 17px; color: #8b95a6; }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent-deep); font-weight: 600; }
+  .nav-item.active .icon { color: var(--accent); }
+  .nav-badge { margin-left: auto; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #eef1f6; color: #64748b; }
+  .nav-item.active .nav-badge { background: #dfe3ff; color: var(--accent-deep); }
+  .side-spacer { flex: 1; }
+  .saved-card { margin: 0 2px 14px; border: 1px solid var(--line); border-radius: 13px; padding: 13px; background: #fbfcfe; }
+  .saved-card p { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .07em; }
+  .saved-card a { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 12.5px; font-weight: 550; color: #334155; text-decoration: none; }
+  .saved-card a i { width: 7px; height: 7px; border-radius: 2px; background: #a5b4fc; display: inline-block; }
+  .user-chip { display: flex; align-items: center; gap: 10px; padding: 14px 6px 0; border-top: 1px solid var(--line); }
+  .avatar { width: 30px; height: 30px; font-size: 11px; background: linear-gradient(135deg, #6366f1, #4338ca); }
+  .user-chip strong { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+  .user-chip span { font-size: 11px; color: var(--muted); }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { height: 64px; flex-shrink: 0; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 30px; gap: 16px; }
+  .crumbs { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .crumbs b { color: var(--ink); font-weight: 600; }
+  .top-tabs { margin-left: 22px; display: flex; gap: 4px; font-size: 12.5px; color: var(--muted); }
+  .top-tabs span { padding: 6px 10px; border-radius: 8px; }
+  .top-tabs span.on { background: #f1f3f8; color: var(--ink); font-weight: 600; }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: #64748b; position: relative; }
+  .icon-btn .icon { width: 17px; height: 17px; }
+  .icon-btn i { position: absolute; top: 8px; right: 9px; width: 6px; height: 6px; border-radius: 99px; background: #ef4444; border: 1.5px solid #fff; }
+  .top-avatar { width: 34px; height: 34px; font-size: 11.5px; background: linear-gradient(135deg, #818cf8, #4f46e5); }
+
+  .content { padding: 22px 30px 24px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+  .page-head h1 { font-family: "Inter Tight"; font-size: 27px; font-weight: 650; letter-spacing: -0.025em; }
+  .page-head p { margin-top: 3px; font-size: 13px; color: var(--muted); }
+  .head-actions { display: flex; align-items: center; gap: 10px; }
+  .seg { display: flex; padding: 3px; border-radius: 10px; background: #eef1f6; font-size: 12px; font-weight: 550; color: #64748b; }
+  .seg span { padding: 5px 11px; border-radius: 7px; }
+  .seg span.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,.12); font-weight: 600; }
+  .btn { height: 36px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: #fff; color: #334155; }
+  .btn .icon { width: 15px; height: 15px; }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: 0 2px 6px rgba(15,23,42,.18); }
+
+  .filters { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; height: 46px; flex-shrink: 0; }
+  .filter { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 12.5px; font-weight: 550; color: #334155; }
+  .filter .icon { width: 15px; height: 15px; color: #64748b; }
+  .filter span { color: #94a3b8; font-weight: 500; }
+  .filter .icon.chev { width: 13px; height: 13px; color: #94a3b8; margin-left: 4px; }
+  .clear { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--accent-deep); }
+
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(15,23,42,.03); overflow: hidden; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 16px 18px 0; }
+  .card-head h2 { font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; }
+  .card-head p { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+  .legend { display: flex; align-items: center; gap: 14px; font-size: 11.5px; color: var(--muted); padding-top: 2px; }
+  .legend i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; margin-right: 5px; }
+  .mini-select { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 550; color: #475569; border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
+
+  .row1 { display: grid; grid-template-columns: 1.62fr 1fr; gap: 14px; height: 306px; margin-bottom: 16px; }
+  .rev-total { display: flex; align-items: baseline; gap: 9px; padding: 10px 18px 0; }
+  .rev-total strong { font-family: "Inter Tight"; font-size: 26px; font-weight: 650; letter-spacing: -0.025em; }
+  .rev-total span { font-size: 11.5px; font-weight: 600; color: #047857; background: #e6f6ef; padding: 2px 6px; border-radius: 6px; }
+  .rev-total small { font-size: 11.5px; color: var(--muted); }
+  .line-chart { padding: 6px 18px 12px; }
+  .line-chart svg { width: 100%; height: 172px; }
+
+  .health-body { display: flex; align-items: center; gap: 22px; padding: 20px 20px 0; }
+  .donut { width: 142px; height: 142px; border-radius: 50%; background: conic-gradient(#4f46e5 0 76%, #f59e0b 76% 93%, #fb7185 93% 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .donut-inner { width: 102px; height: 102px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .donut-inner strong { font-family: "Inter Tight"; font-size: 25px; font-weight: 650; letter-spacing: -0.03em; line-height: 1; }
+  .donut-inner span { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .health-legend { flex: 1; }
+  .health-legend .hrow { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f0f2f6; font-size: 12.5px; }
+  .health-legend .hrow:last-child { border-bottom: 0; }
+  .health-legend i { width: 8px; height: 8px; border-radius: 3px; }
+  .health-legend .hrow span { color: #475569; font-weight: 500; }
+  .health-legend .hrow b { margin-left: auto; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .health-legend .hrow small { width: 36px; text-align: right; font-size: 11px; color: #94a3b8; font-weight: 500; }
+  .health-note { margin: 14px 20px 0; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+  .health-note a { color: var(--accent-deep); font-weight: 600; text-decoration: none; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1.62fr; gap: 14px; height: 306px; }
+  .plan-list { padding: 8px 18px 4px; }
+  .plan-row { padding: 8px 0; border-bottom: 1px solid #f0f2f6; }
+  .plan-row:last-child { border-bottom: 0; }
+  .plan-top { display: flex; align-items: center; font-size: 12.5px; }
+  .plan-top span { display: flex; align-items: center; gap: 8px; color: #334155; font-weight: 550; width: 92px; }
+  .plan-dot { width: 8px; height: 8px; border-radius: 3px; }
+  .plan-top em { font-style: normal; color: #94a3b8; font-size: 11.5px; width: 70px; white-space: nowrap; }
+  .plan-top strong { margin-left: auto; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .plan-top small { width: 46px; text-align: right; font-size: 11px; color: #94a3b8; font-weight: 500; white-space: nowrap; }
+  .plan-track { margin-top: 5px; height: 6px; border-radius: 99px; background: #f1f4f8; overflow: hidden; }
+  .plan-track i { display: block; height: 100%; border-radius: 99px; }
+  .plan-sum { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding-top: 9px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted); }
+  .plan-sum b { color: var(--ink); font-weight: 650; }
+
+  .cohort { padding: 10px 18px 0; }
+  .cohort table { width: 100%; border-collapse: separate; border-spacing: 4px; }
+  .cohort th { font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #94a3b8; padding: 0 0 2px; text-align: center; }
+  .cohort th:first-child { text-align: left; padding-left: 2px; width: 64px; }
+  .cohort td { text-align: center; font-size: 11.5px; font-weight: 600; padding: 6.5px 0; border-radius: 7px; font-variant-numeric: tabular-nums; }
+  .cohort td:first-child { text-align: left; color: #475569; font-weight: 550; padding-left: 2px; background: transparent !important; }
+  .cohort td.dash { color: #cbd5e1; background: #f8fafc; font-weight: 500; }
+  .cohort-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .heat-scale { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: #94a3b8; }
+  .heat-scale i { width: 16px; height: 8px; border-radius: 2px; }
+  .cohort-foot span { font-size: 11.5px; color: var(--muted); }
+  .cohort-foot b { color: var(--ink); font-weight: 650; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M5 18V6h4.2c3.9 0 6.3 2.2 6.3 6s-2.4 6-6.3 6H5Z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M15.5 6h3.5M15.5 18h3.5" stroke="#A5B4FC" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+      <span class="brand-name">Ledgerly</span>
+    </div>
+    <div class="ws-switch">
+      <span class="ws-logo">A</span>
+      <div class="ws-meta"><strong>Acme Inc.</strong><span>Growth plan</span></div>
+      <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;color:#94a3b8"><path d="m7 10 5 5 5-5"/></svg>
+    </div>
+    <div class="nav-label">Workspace</div>
+    <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</div>
+    <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Invoices <span class="nav-badge">12</span></div>
+    <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customers</div>
+    <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M4 12v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2ZM20 12v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2Z"/><path d="M17 18a4 4 0 0 1-4 3h-1"/></svg>Subscriptions</div>
+    <div class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></svg>Reports <span class="nav-badge">3</span></div>
+    <div class="nav-label">Manage</div>
+    <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>Payments</div>
+    <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Billing</div>
+    <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1Z"/></svg>Settings</div>
+    <div class="side-spacer"></div>
+    <div class="saved-card">
+      <p>Saved reports</p>
+      <a href="#"><i></i>MRR by plan</a>
+      <a href="#"><i style="background:#c7d2fe"></i>Retention cohorts</a>
+      <a href="#"><i style="background:#e0e7ff"></i>Revenue by region</a>
+    </div>
+    <div class="user-chip">
+      <span class="avatar">MK</span>
+      <div><strong>Maya Khan</strong><span>Finance lead</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="crumbs">Workspace <span>/</span> <b>Reports</b></div>
+      <div class="top-tabs"><span>Revenue</span><span class="on">Retention</span><span>Customers</span><span>Tax</span></div>
+      <div class="top-right">
+        <div class="icon-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21a2 2 0 0 0 4 0"/></svg><i></i></div>
+        <span class="avatar top-avatar">MK</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>Reports</h1>
+          <p>Revenue, retention and customer health across Acme Inc.</p>
+        </div>
+        <div class="head-actions">
+          <div class="seg"><span>Monthly</span><span class="on">Quarterly</span><span>Yearly</span></div>
+          <button class="btn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Export CSV</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="filter"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Oct 1 – Dec 31, 2026 <svg class="icon chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></div>
+        <div class="filter"><span>Plan</span> All plans <svg class="icon chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></div>
+        <div class="filter"><span>Region</span> All regions <svg class="icon chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></div>
+        <div class="filter"><span>Currency</span> USD <svg class="icon chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></div>
+        <button class="clear">Reset filters</button>
+      </div>
+
+      <div class="row1">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Recurring revenue</h2>
+              <p>Monthly recurring revenue against target, trailing 12 months</p>
+            </div>
+            <div class="legend">
+              <span><i style="background:#4f46e5"></i>Actual MRR</span>
+              <span><i style="background:#cbd5e1"></i>Target</span>
+            </div>
+          </div>
+          <div class="rev-total">
+            <strong>$128,400</strong>
+            <span>+8.2% MoM</span>
+            <small>· $40,100 above target</small>
+          </div>
+          <div class="line-chart">
+            <svg viewBox="0 0 700 172" fill="none" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+                  <stop stop-color="#6366F1" stop-opacity=".24"/>
+                  <stop offset="1" stop-color="#6366F1" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g stroke="#eef1f5" stroke-width="1">
+                <line x1="0" y1="14" x2="700" y2="14"/>
+                <line x1="0" y1="50" x2="700" y2="50"/>
+                <line x1="0" y1="86" x2="700" y2="86"/>
+                <line x1="0" y1="122" x2="700" y2="122"/>
+                <line x1="0" y1="152" x2="700" y2="152"/>
+              </g>
+              <g font-family="Inter" font-size="10" fill="#94a3b8">
+                <text x="0" y="11">$140k</text>
+                <text x="0" y="47">$110k</text>
+                <text x="0" y="83">$80k</text>
+                <text x="0" y="119">$50k</text>
+                <text x="0" y="149">$20k</text>
+              </g>
+              <path d="M46 136 L102 128 L158 131 L214 118 L270 110 L326 112 L382 98 L438 101 L494 84 L550 76 L606 64 L662 54 L662 152 L46 152 Z" fill="url(#area)"/>
+              <path d="M46 142 L102 135 L158 129 L214 121 L270 112 L326 104 L382 94 L438 85 L494 76 L550 66 L606 55 L662 44" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M46 136 L102 128 L158 131 L214 118 L270 110 L326 112 L382 98 L438 101 L494 84 L550 76 L606 64 L662 54" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <g fill="#fff" stroke="#4f46e5" stroke-width="2.5">
+                <circle cx="46" cy="136" r="3.5"/><circle cx="102" cy="128" r="3.5"/><circle cx="158" cy="131" r="3.5"/><circle cx="214" cy="118" r="3.5"/><circle cx="270" cy="110" r="3.5"/><circle cx="326" cy="112" r="3.5"/><circle cx="382" cy="98" r="3.5"/><circle cx="438" cy="101" r="3.5"/><circle cx="494" cy="84" r="3.5"/><circle cx="550" cy="76" r="3.5"/><circle cx="606" cy="64" r="3.5"/>
+              </g>
+              <circle cx="662" cy="54" r="7" fill="#4f46e5"/>
+              <circle cx="662" cy="54" r="3" fill="#fff"/>
+              <rect x="596" y="10" width="104" height="28" rx="7" fill="#0f172a"/>
+              <path d="M662 38 l5 6 h-10 Z" fill="#0f172a"/>
+              <text x="648" y="28" text-anchor="middle" font-family="Inter" font-weight="600" font-size="11.5" fill="#fff">Dec · $128,400</text>
+              <g font-family="Inter" font-size="10.5" fill="#94a3b8" text-anchor="middle">
+                <text x="46" y="168">Jan</text><text x="102" y="168">Feb</text><text x="158" y="168">Mar</text><text x="214" y="168">Apr</text><text x="270" y="168">May</text><text x="326" y="168">Jun</text><text x="382" y="168">Jul</text><text x="438" y="168">Aug</text><text x="494" y="168">Sep</text><text x="550" y="168">Oct</text><text x="606" y="168">Nov</text><text x="662" y="168" fill="#4338ca" font-weight="600">Dec</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Customer health</h2>
+              <p>Accounts by engagement and payment signals</p>
+            </div>
+            <span class="mini-select">This quarter <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="m7 10 5 5 5-5"/></svg></span>
+          </div>
+          <div class="health-body">
+            <div class="donut">
+              <div class="donut-inner"><strong>2,418</strong><span>accounts</span></div>
+            </div>
+            <div class="health-legend">
+              <div class="hrow"><i style="background:#4f46e5"></i><span>Healthy</span><b>1,838</b><small>76%</small></div>
+              <div class="hrow"><i style="background:#f59e0b"></i><span>Needs attention</span><b>411</b><small>17%</small></div>
+              <div class="hrow"><i style="background:#fb7185"></i><span>At risk</span><b>169</b><small>7%</small></div>
+            </div>
+          </div>
+          <div class="health-note">
+            <span><b style="color:#047857">72</b> at-risk accounts have recovered this quarter</span>
+            <a href="#">View list</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Revenue by plan</h2>
+              <p>Monthly recurring revenue share</p>
+            </div>
+            <span class="mini-select">MRR <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="m7 10 5 5 5-5"/></svg></span>
+          </div>
+          <div class="plan-list">
+            <div class="plan-row">
+              <div class="plan-top"><span><i class="plan-dot" style="background:#4f46e5"></i>Growth</span><em>1,204 accts</em><strong>$58,200</strong><small>45%</small></div>
+              <div class="plan-track"><i style="width:45%;background:#4f46e5"></i></div>
+            </div>
+            <div class="plan-row">
+              <div class="plan-top"><span><i class="plan-dot" style="background:#818cf8"></i>Scale</span><em>486 accts</em><strong>$42,100</strong><small>33%</small></div>
+              <div class="plan-track"><i style="width:33%;background:#818cf8"></i></div>
+            </div>
+            <div class="plan-row">
+              <div class="plan-top"><span><i class="plan-dot" style="background:#a5b4fc"></i>Starter</span><em>642 accts</em><strong>$18,600</strong><small>14%</small></div>
+              <div class="plan-track"><i style="width:14%;background:#a5b4fc"></i></div>
+            </div>
+            <div class="plan-row">
+              <div class="plan-top"><span><i class="plan-dot" style="background:#c7d2fe"></i>Enterprise</span><em>86 accts</em><strong>$9,500</strong><small>8%</small></div>
+              <div class="plan-track"><i style="width:8%;background:#c7d2fe"></i></div>
+            </div>
+          </div>
+          <div class="plan-sum" style="margin: 0 18px 12px;"><span><b>2,418</b> active subscriptions</span><span>ARPA <b>$53.10</b></span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Net revenue retention cohorts</h2>
+              <p>How each monthly cohort retains revenue over time</p>
+            </div>
+            <div class="legend"><span><i style="background:#4f46e5"></i>Retention</span></div>
+          </div>
+          <div class="cohort">
+            <table>
+              <thead>
+                <tr><th>Cohort</th><th>Month 0</th><th>Month 1</th><th>Month 2</th><th>Month 3</th><th>Month 4</th><th>Month 5</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Jul 2026</td><td style="background:#3730a3;color:#fff">100%</td><td style="background:#4338ca;color:#fff">98%</td><td style="background:#4f46e5;color:#fff">96%</td><td style="background:#6366f1;color:#fff">108%</td><td style="background:#818cf8;color:#1e1b4b">112%</td><td style="background:#a5b4fc;color:#1e1b4b">114%</td></tr>
+                <tr><td>Aug 2026</td><td style="background:#3730a3;color:#fff">100%</td><td style="background:#4338ca;color:#fff">97%</td><td style="background:#4f46e5;color:#fff">99%</td><td style="background:#6366f1;color:#fff">104%</td><td style="background:#818cf8;color:#1e1b4b">108%</td><td class="dash">—</td></tr>
+                <tr><td>Sep 2026</td><td style="background:#3730a3;color:#fff">100%</td><td style="background:#4338ca;color:#fff">96%</td><td style="background:#4f46e5;color:#fff">98%</td><td style="background:#6366f1;color:#fff">103%</td><td class="dash">—</td><td class="dash">—</td></tr>
+                <tr><td>Oct 2026</td><td style="background:#3730a3;color:#fff">100%</td><td style="background:#4338ca;color:#fff">99%</td><td style="background:#4f46e5;color:#fff">102%</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td></tr>
+                <tr><td>Nov 2026</td><td style="background:#3730a3;color:#fff">100%</td><td style="background:#4338ca;color:#fff">101%</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td></tr>
+              </tbody>
+            </table>
+            <div class="cohort-foot">
+              <div class="heat-scale">Lower <i style="background:#c7d2fe"></i><i style="background:#a5b4fc"></i><i style="background:#818cf8"></i><i style="background:#6366f1"></i><i style="background:#4f46e5"></i><i style="background:#3730a3"></i> Higher</div>
+              <span>Weighted average NRR <b>112%</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

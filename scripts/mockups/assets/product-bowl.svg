@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.38" r="0.85">
+      <stop offset="0" stop-color="#F4EDE2"/>
+      <stop offset="0.7" stop-color="#E8DDCC"/>
+      <stop offset="1" stop-color="#D7C8B2"/>
+    </radialGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="1" y2="0.25">
+      <stop offset="0" stop-color="#AD5F43"/>
+      <stop offset="0.34" stop-color="#D78C6A"/>
+      <stop offset="0.68" stop-color="#C67859"/>
+      <stop offset="1" stop-color="#8F4933"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E4A383"/>
+      <stop offset="1" stop-color="#BE7154"/>
+    </linearGradient>
+    <filter id="blurSm"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.05"/></feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <path d="M0 0 H800 V300 C620 350 480 270 300 300 C180 320 90 280 0 310 Z" fill="#FFFDF7" opacity="0.35"/>
+
+  <rect x="150" y="700" width="500" height="180" fill="#E3D6C1"/>
+  <rect x="150" y="700" width="500" height="7" fill="#FBF4E7" opacity="0.8"/>
+  <rect x="112" y="880" width="576" height="120" fill="#CDBBA2"/>
+
+  <ellipse cx="408" cy="704" rx="230" ry="24" fill="#6D5A44" opacity="0.3" filter="url(#blurSm)"/>
+
+  <!-- bowl body -->
+  <path d="M168 480 A 232 52 0 0 0 632 480 C 624 606 540 700 400 700 C 260 700 176 606 168 480 Z" fill="url(#bowl)"/>
+  <ellipse cx="400" cy="480" rx="232" ry="52" fill="url(#rim)"/>
+  <ellipse cx="400" cy="484" rx="200" ry="40" fill="#7E3F2C"/>
+  <ellipse cx="400" cy="497" rx="162" ry="27" fill="#673120" opacity="0.85"/>
+  <path d="M196 540 C232 618 310 668 400 680" stroke="#EFB79B" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.42"/>
+  <path d="M590 544 C568 602 520 648 462 670" stroke="#7B3B28" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.28"/>
+
+  <!-- speckle marks -->
+  <g fill="#EBC4A9" opacity="0.35">
+    <circle cx="250" cy="560" r="3"/><circle cx="300" cy="620" r="2.4"/><circle cx="360" cy="652" r="2.8"/>
+    <circle cx="470" cy="640" r="2.6"/><circle cx="540" cy="590" r="3"/><circle cx="420" cy="600" r="2"/>
+  </g>
+
+  <rect width="800" height="1000" filter="url(#grain)" opacity="0.8"/>
+</svg>
