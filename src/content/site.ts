@@ -18,7 +18,7 @@ export const siteConfig = {
   initials: "EM",
   email: "emteyajuddinmolla@gmail.com",
   location: "Remote — working with clients worldwide",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://emteyajuddinmolla.freedev.app").replace(
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://emteyaj-portfolio.vercel.app").replace(
     /\/$/,
     "",
   ),
