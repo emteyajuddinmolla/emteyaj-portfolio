@@ -27,11 +27,9 @@ export const siteConfig = {
     label: "Available for new projects",
   },
   socials: {
-    // Add your full profile URLs to show these links across the site, e.g.
-    // github: "https://github.com/your-username",
-    // linkedin: "https://www.linkedin.com/in/your-profile",
-    github: "",
-    linkedin: "",
+    // Add your full profile URLs to show these links across the site.
+    github: "https://github.com/emteyajuddinmolla",
+    linkedin: "https://www.linkedin.com/in/md-emteyaj-uddin-molla/",
   },
   positioning:
     "I build modern, responsive and scalable websites and full-stack web applications, transforming business ideas into functional digital products.",
