@@ -16,7 +16,7 @@ The app was verified locally with lint, type-check, unit/route tests (89 tests) 
 | --- | --- | --- |
 | Email delivery | Configured in Vercel (Production + Preview) with Resend; a live test enquiry was delivered to `emteyajuddinmolla@gmail.com`. The sender is Resend's shared test address `onboarding@resend.dev`. | Works today because enquiries are delivered to the Resend account owner's inbox. For a branded sender and best deliverability, verify a domain in Resend, update `CONTACT_FROM_EMAIL` in Vercel and redeploy. See [Contact form email setup](#contact-form-email-setup-resend). |
 | GitHub / LinkedIn | Set in `src/content/site.ts` → `socials`. | Links and `sameAs` structured data appear automatically. |
-| Site URL | `NEXT_PUBLIC_SITE_URL=https://emteyaj-portfolio.vercel.app` in Vercel (Production + Preview), and the same value is the in-code fallback. | If you attach a custom domain, update `NEXT_PUBLIC_SITE_URL` in Vercel and redeploy so canonicals, sitemap and `robots.txt` use it. **Do not use `emteyajuddinmolla.freedev.app`** — that subdomain currently serves an unrelated site. |
+| Site URL | `NEXT_PUBLIC_SITE_URL=https://emteyaj-portfolio.vercel.app` in Vercel (Production + Preview), and the same value is the in-code fallback. | If you attach a custom domain, update `NEXT_PUBLIC_SITE_URL` in Vercel and redeploy so canonicals, sitemap and `robots.txt` use it. |
 | Project images | Original concept mockups (HTML/CSS/SVG rendered locally) | Replace with real screenshots when real projects are added. |
 | Definition of "available" | `siteConfig.availability` is `true` | Set to `false` (or edit the label) if you're not taking new work. |
 
@@ -224,7 +224,7 @@ The app needs a Node.js host because `/api/contact` is a server route and `/cont
 - **Repository:** <https://github.com/emteyajuddinmolla/emteyaj-portfolio> (production branch `main`)
 - **Vercel project:** `emteyaj-portfolio` in team EMT (`emt18`, Hobby plan), framework preset **Next.js**. The GitHub repository is connected through the Vercel GitHub App, so every push to `main` creates a production deployment.
 - **Environment variables (Production + Preview):** `NEXT_PUBLIC_SITE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`. Values live in Vercel only; `.env.local` is git-ignored.
-- **No custom domain is attached yet.** `emteyajuddinmolla.freedev.app` is served by an unrelated site, so the Vercel URL is the canonical origin. Generated deployment URLs sit behind Vercel Deployment Protection; the production alias is public.
+- **No custom domain is attached yet**, so the Vercel URL is the canonical origin. Generated deployment URLs sit behind Vercel Deployment Protection; the production alias is public.
 
 ### Deploying from scratch
 
