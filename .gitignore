@@ -31,3 +31,6 @@ yarn-error.log*
 
 # generated mockup captures
 /scripts/mockups/captures
+
+# temporary stash used by scripts/build-static.mjs (should never be committed)
+/.static-export-api-stash/

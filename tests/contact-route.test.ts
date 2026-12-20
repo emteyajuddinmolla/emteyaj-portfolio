@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OPTIONS, POST } from "@/app/api/contact/route.handler";
+import { OPTIONS, POST } from "@/app/api/contact/route";
 import type { ContactApiResponse } from "@/lib/contact-schema";
 
 const { sendContactEmailMock } = vi.hoisted(() => ({

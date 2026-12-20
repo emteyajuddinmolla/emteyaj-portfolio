@@ -7,12 +7,9 @@ import type { NextConfig } from "next";
  *   security headers and the server-side contact API at /api/contact.
  * - Static export (`npm run build:static`, via scripts/build-static.mjs): the
  *   static site deployed to InfinityFree at https://emteyajuddinmolla.freedev.app.
- *   InfinityFree only serves static files, so the API route is omitted from that
- *   build and the exported contact form posts to the Vercel-hosted API instead.
- *
- * The API route file is named `route.handler.ts` (not `route.ts`) so that
- * `pageExtensions` can include it in the Vercel build and omit it from the
- * static export build. The public URL stays /api/contact in the Vercel build.
+ *   InfinityFree only serves static files, so the build script temporarily
+ *   stashes src/app/api during that build; the exported contact form posts to
+ *   the Vercel-hosted API instead (see NEXT_PUBLIC_CONTACT_ENDPOINT).
  */
 const isStaticExport = process.env.NEXT_EXPORT === "1";
 
@@ -24,21 +21,17 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
-const baseConfig: NextConfig = {
-  poweredByHeader: false,
-  reactStrictMode: true,
-  pageExtensions: isStaticExport ? ["tsx", "ts"] : ["tsx", "ts", "handler.ts"],
-};
-
 const nextConfig: NextConfig = isStaticExport
   ? {
-      ...baseConfig,
+      poweredByHeader: false,
+      reactStrictMode: true,
       output: "export",
       trailingSlash: false,
       images: { unoptimized: true },
     }
   : {
-      ...baseConfig,
+      poweredByHeader: false,
+      reactStrictMode: true,
       images: {
         formats: ["image/avif", "image/webp"],
       },
