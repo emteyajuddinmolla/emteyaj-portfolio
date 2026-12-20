@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "@/app/api/contact/route";
+import { OPTIONS, POST } from "@/app/api/contact/route.handler";
 import type { ContactApiResponse } from "@/lib/contact-schema";
 
 const { sendContactEmailMock } = vi.hoisted(() => ({
@@ -218,6 +218,78 @@ describe("POST /api/contact", () => {
     sendContactEmailMock.mockResolvedValue({ ok: true, id: "email_456" });
     const response = await POST(makeRequest(freshPayload(), { headers: { origin: undefined } }));
     expect(response.status).toBe(200);
+  });
+
+  it("allows the canonical static site origin cross-origin and returns CORS headers", async () => {
+    sendContactEmailMock.mockResolvedValue({ ok: true, id: "email_cors" });
+    const origin = "https://emteyajuddinmolla.freedev.app";
+
+    const response = await POST(
+      makeRequest(freshPayload(), {
+        headers: { origin, "x-forwarded-host": "emteyaj-portfolio.vercel.app" },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("access-control-allow-origin")).toBe(origin);
+    expect(response.headers.get("vary")).toContain("Origin");
+    expect(sendContactEmailMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("includes CORS headers on error responses for the canonical site origin", async () => {
+    const origin = "https://emteyajuddinmolla.freedev.app";
+
+    const response = await POST(
+      makeRequest(null, {
+        rawBody: JSON.stringify(freshPayload({ email: "not-an-email" })),
+        headers: { origin, "x-forwarded-host": "emteyaj-portfolio.vercel.app" },
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get("access-control-allow-origin")).toBe(origin);
+  });
+
+  it("rejects unknown origins even when they differ from the API host", async () => {
+    const response = await POST(
+      makeRequest(freshPayload(), {
+        headers: {
+          origin: "https://evil.example",
+          "x-forwarded-host": "emteyaj-portfolio.vercel.app",
+        },
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(response.headers.get("access-control-allow-origin")).toBeNull();
+    expect(sendContactEmailMock).not.toHaveBeenCalled();
+  });
+
+  it("answers CORS preflight requests from the canonical static site origin", async () => {
+    const origin = "https://emteyajuddinmolla.freedev.app";
+    const response = await OPTIONS(
+      new Request("https://emteyaj-portfolio.vercel.app/api/contact", {
+        method: "OPTIONS",
+        headers: { origin, "x-forwarded-host": "emteyaj-portfolio.vercel.app" },
+      }),
+    );
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get("access-control-allow-origin")).toBe(origin);
+    expect(response.headers.get("access-control-allow-methods")).toBe("POST, OPTIONS");
+    expect(response.headers.get("access-control-allow-headers")).toBe("Content-Type");
+    expect(response.headers.get("vary")).toContain("Origin");
+  });
+
+  it("rejects CORS preflight requests from unknown origins", async () => {
+    const response = await OPTIONS(
+      new Request("https://emteyaj-portfolio.vercel.app/api/contact", {
+        method: "OPTIONS",
+        headers: { origin: "https://evil.example", "x-forwarded-host": "emteyaj-portfolio.vercel.app" },
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get("access-control-allow-origin")).toBeNull();
   });
 
   it("rejects unsupported content types with 415", async () => {

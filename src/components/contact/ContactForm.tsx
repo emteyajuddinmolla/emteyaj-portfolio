@@ -48,6 +48,13 @@ const fieldOrder: ContactField[] = [
 
 type Status = "idle" | "submitting" | "success" | "error";
 
+/**
+ * Same-origin `/api/contact` on the Vercel deployment. The static export hosted
+ * on InfinityFree sets NEXT_PUBLIC_CONTACT_ENDPOINT to the Vercel API URL, so
+ * both deployments share the same server-side validation and email delivery.
+ */
+const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "/api/contact";
+
 export function ContactForm({ defaultProjectType }: { defaultProjectType?: string }) {
   const initialProjectType =
     defaultProjectType && (PROJECT_TYPES as readonly string[]).includes(defaultProjectType)
@@ -128,7 +135,7 @@ export function ContactForm({ defaultProjectType }: { defaultProjectType?: strin
     setServerMessage("");
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(CONTACT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

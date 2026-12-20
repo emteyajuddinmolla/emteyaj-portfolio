@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Mail } from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { ContactFormSection } from "@/components/contact/ContactFormSection";
 import { PageHero } from "@/components/layout/PageHero";
 import { Badge } from "@/components/ui/Badge";
 import { ContactLinks } from "@/components/ui/ContactLinks";
-import { getServiceBySlug } from "@/content/services";
 import { siteConfig } from "@/content/site";
 import { getContactEmailConfig } from "@/lib/email";
 import { buildPageMetadata } from "@/lib/seo";
@@ -34,15 +35,14 @@ const nextSteps = [
   },
 ];
 
-interface ContactPageProps {
-  searchParams: Promise<{ service?: string | string[] }>;
-}
-
-export default async function ContactPage({ searchParams }: ContactPageProps) {
-  const params = await searchParams;
-  const serviceSlug = typeof params.service === "string" ? params.service : undefined;
-  const service = serviceSlug ? getServiceBySlug(serviceSlug) : undefined;
-  const emailConfigured = getContactEmailConfig().configured;
+export default function ContactPage() {
+  // In the static export the form posts to the Vercel-hosted contact API, so
+  // delivery is wired through NEXT_PUBLIC_CONTACT_ENDPOINT rather than local
+  // Resend environment variables. The regular Next.js build checks Resend here.
+  const emailConfigured =
+    process.env.NEXT_EXPORT === "1"
+      ? Boolean(process.env.NEXT_PUBLIC_CONTACT_ENDPOINT)
+      : getContactEmailConfig().configured;
 
   return (
     <>
@@ -100,25 +100,9 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           </div>
 
           <div>
-            {service ? (
-              <p className="mb-4 text-sm leading-relaxed text-ink-soft">
-                Enquiring about <span className="font-medium text-ink">{service.title}</span> — the
-                project type is pre-selected below.
-              </p>
-            ) : null}
-
-            {!emailConfigured ? (
-              <div
-                role="note"
-                className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900"
-              >
-                <strong className="font-medium">Heads up:</strong> email delivery for this form
-                hasn&apos;t been configured yet, so submissions will fail until the Resend
-                environment variables are set. You can email me directly in the meantime.
-              </div>
-            ) : null}
-
-            <ContactForm defaultProjectType={service?.projectType} />
+            <Suspense fallback={<ContactForm />}>
+              <ContactFormSection emailConfigured={emailConfigured} />
+            </Suspense>
           </div>
         </div>
       </section>
