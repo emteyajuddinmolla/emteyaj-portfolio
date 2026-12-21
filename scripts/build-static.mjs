@@ -99,6 +99,11 @@ if (!existsSync(path.join(outDir, "index.html"))) {
   process.exit(1);
 }
 
+// The exported /projects page is copied to projects/index.html: the export also
+// creates a projects/ directory for the case studies, and without this the
+// directory would shadow /projects on Apache/LiteSpeed (see .htaccess).
+cpSync(path.join(outDir, "projects.html"), path.join(outDir, "projects/index.html"));
+
 // Root .htaccess: clean URLs, HTTPS/host canonicalisation, headers and 404.
 cpSync(path.join(root, "deploy/infinityfree/.htaccess"), path.join(outDir, ".htaccess"));
 

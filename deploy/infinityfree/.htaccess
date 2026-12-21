@@ -8,23 +8,29 @@
 # ---------------------------------------------------------------------------
 
 DirectoryIndex index.html
+DirectorySlash Off
+Options -MultiViews -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Canonical host first: www.* -> apex over HTTPS in one hop
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
 
   # Force HTTPS
   RewriteCond %{HTTPS} !=on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
 
-  # Canonical host: www.emteyajuddinmolla.freedev.app -> emteyajuddinmolla.freedev.app
-  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
-
-  # /index.html -> /
+  # /index.html and /index -> /
   RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
   RewriteRule ^index\.html$ / [R=301,L]
+  RewriteRule ^index$ / [R=301,L]
 
-  # Strip trailing slashes from non-directory URLs
+  # /projects/ -> /projects (the projects/ directory shadows the page on disk)
+  RewriteRule ^projects/$ /projects [R=301,L,NC]
+
+  # Strip trailing slashes from other non-directory URLs
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^(.+)/$ /$1 [R=301,L]
 
@@ -33,11 +39,21 @@ DirectoryIndex index.html
   RewriteCond %1 !^404$
   RewriteRule ^(.+)\.html$ /$1 [R=301,L]
 
-  # Serve /about from about.html and /projects/slug from projects/slug.html
+  # The exported /projects page is copied to projects/index.html so the
+  # projects/ directory (which holds the case-study pages) cannot shadow it.
+  RewriteRule ^projects$ projects/index.html [L]
+
+  # Top-level clean URLs: /about -> about.html, /contact -> contact.html.
+  # The pattern is deliberately one path segment only: nested paths past a
+  # real page (e.g. /about/extra) must fall through to the 404 handler.
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}.html -f
-  RewriteRule ^(.+?)/?$ $1.html [L]
+  RewriteRule ^([^/]+?)/?$ $1.html [L]
+
+  # Project case-study clean URLs: /projects/ledgerly -> projects/ledgerly.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^projects/([^/]+?)/?$ projects/$1.html [L]
 </IfModule>
 
 ErrorDocument 404 /404.html
@@ -48,7 +64,9 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), browsing-topics=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
-  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+  # No includeSubDomains: www.emteyajuddinmolla.freedev.app is not covered by
+  # the host's *.freedev.app certificate, so forcing HTTPS on it would break it.
+  Header always set Strict-Transport-Security "max-age=63072000"
   Header unset X-Powered-By
 
   <FilesMatch "\.html$">
