@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { siteConfig } from "@/content/site";
 
 /** Compact profile facts card used on the home and about pages. */
@@ -12,12 +13,14 @@ export function ProfileCard() {
       />
       <div className="rounded-2xl border border-line bg-surface p-6 shadow-card md:p-8">
         <div className="flex items-center gap-4">
-          <div
-            aria-hidden="true"
-            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-ink font-display text-xl font-semibold tracking-tight text-white"
-          >
-            {siteConfig.initials}
-          </div>
+          <Image
+            src={siteConfig.portrait}
+            alt={`Portrait of ${siteConfig.name}`}
+            width={160}
+            height={160}
+            sizes="80px"
+            className="h-20 w-20 shrink-0 rounded-2xl bg-paper object-cover ring-1 ring-line"
+          />
           <div>
             <p className="font-display text-xl font-semibold tracking-tight text-ink">
               {siteConfig.name}

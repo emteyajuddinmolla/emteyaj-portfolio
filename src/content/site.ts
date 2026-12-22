@@ -15,7 +15,8 @@ export const siteConfig = {
   name: "Emteyaj Uddin Molla",
   shortName: "Emteyaj Molla",
   role: "Full-Stack Web Developer",
-  initials: "EM",
+  /** Portrait used for avatars, the social card and app icons. */
+  portrait: "/portrait.webp",
   email: "emteyajuddinmolla@gmail.com",
   location: "Remote — working with clients worldwide",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://emteyajuddinmolla.freedev.app").replace(

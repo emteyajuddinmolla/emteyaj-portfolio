@@ -128,7 +128,7 @@ The API returns a `502` if Resend rejects the request and `503` if credentials a
 | `npm run test` | Run the Vitest suite once. |
 | `npm run test:watch` | Vitest in watch mode. |
 | `npm run check` | Lint + type-check + tests. |
-| `node scripts/build-assets.mjs` | Rebuild `og.png`, `apple-icon.png` and project WebP images from local mockup captures (see below). |
+| `node scripts/build-assets.mjs` | Rebuild `portrait.webp`, `icon.png`, `apple-icon.png`, `og.png` and project WebP images from the portrait source and local mockup captures (see below). |
 
 `STATIC_SITE_URL` and `STATIC_CONTACT_ENDPOINT` can override the defaults used by `build:static` if the hosts change.
 
@@ -138,7 +138,7 @@ The API returns a `502` if Resend rejects the request and `503` if credentials a
 
 ```text
 src/
-  app/                  App Router pages, layout, API route, sitemap, robots, icon, 404, error
+  app/                  App Router pages, layout, API route, sitemap, robots, generated icon.png/apple-icon.png, 404, error
   components/
     home/               Home-page sections
     projects/           ProjectCard and ProjectsExplorer (filters)
@@ -151,11 +151,13 @@ src/
   types/                Shared TypeScript types
 public/
   images/projects/      Generated project screenshots (WebP)
-  og.png, apple-icon.png  Social card and touch icon
+  portrait.webp         Portrait used for logos, avatars and the contact card
+  og.png                Social card (1200×630)
 scripts/
   build-assets.mjs      Image pipeline (sharp)
   build-static.mjs      Static export for InfinityFree
-  mockups/              HTML/CSS/SVG sources for the concept-project visuals
+  mockups/              HTML/CSS/SVG sources for the concept-project visuals and social card
+    assets/portrait.png Source portrait (the LinkedIn profile photo)
 deploy/
   infinityfree/.htaccess  Clean URLs, redirects, headers and 404 for the static host
 tests/                  Vitest suites (94 tests)
@@ -214,7 +216,7 @@ The rate limiter is in-memory and per server instance. That is appropriate for a
 ```bash
 npm run check         # lint + typecheck + 94 tests (6 files)
 npm run build         # Vercel-style production build (15 static pages + /api/contact)
-npm run build:static  # static export for InfinityFree (83 files in out/)
+npm run build:static  # static export for InfinityFree (84 files in out/)
 ```
 
 The test suite covers:
@@ -226,17 +228,18 @@ The test suite covers:
 - `tests/seo.test.ts` (9 tests) — metadata builders, canonical/OG/Twitter fields, JSON-LD output and "no fake socials" behaviour.
 - `tests/contact-route.test.ts` (25 tests) — API route status codes, origin allowlist and CORS headers, preflight handling, size limits and rate limiting.
 
-### Live verification performed (2026-12-21)
+### Live verification performed (2026-12-21, updated 2026-12-22)
 
 **Primary site — `https://emteyajuddinmolla.freedev.app` (InfinityFree static export, checked in Chrome):**
 
-- `/`, `/about`, `/projects`, `/projects/ledgerly`, `/projects/aster-and-oak`, `/projects/marlow-studio`, `/projects/tempo`, `/services`, `/contact`, `/sitemap.xml`, `/robots.txt`, `/og.png`, `/icon.svg` all return `200` and render correctly.
+- `/`, `/about`, `/projects`, `/projects/ledgerly`, `/projects/aster-and-oak`, `/projects/marlow-studio`, `/projects/tempo`, `/services`, `/contact`, `/sitemap.xml`, `/robots.txt`, `/og.png`, `/icon.png`, `/portrait.webp` all return `200` and render correctly.
 - Clean URLs and redirects: `/index.html` and `/index` → `/`; `/about.html` and `/about/` → `/about`; `/projects.html` and `/projects/` → `/projects`; `/projects/ledgerly.html` and `/projects/ledgerly/` → `/projects/ledgerly`. `http://emteyajuddinmolla.freedev.app/about` redirects to `https://emteyajuddinmolla.freedev.app/about`.
 - `/projects` (page) and `/projects/ledgerly` (case study) both resolve correctly despite the `projects/` directory on disk (see `.htaccess` notes).
 - Unknown paths return HTTP `404` with the custom "Page not found" page, including nested paths (`/about/extra`, `/projects/ledgerly/extra`), unknown slugs (`/projects/x`) and old school-site URLs (`/academics.html`, `/admin/`, `/index.php`, `/jamcheck-9f3c.php`, `/download.php`) — the previous site is gone.
 - Headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Strict-Transport-Security: max-age=63072000` (no `includeSubDomains`), no `X-Powered-By`; HTML `Cache-Control: public, max-age=0, must-revalidate`; `_next/static/*` has `max-age=31536000, immutable`.
 - Client-side navigation via header links and project/service links works (RSC `.txt` payloads return `200`), `/contact?service=...` pre-selects the project type, and no console errors were recorded.
 - `og:image`, canonical, sitemap and robots all use `https://emteyajuddinmolla.freedev.app`; the served `/og.png` has identical pixels/content to `public/og.png` (1200×630).
+- **Portrait update (2026-12-22):** the LinkedIn profile photo is used site-wide — header and footer logo, home availability pill, the profile card on Home and About, the Contact "Direct contact" card, favicon (`icon.png`, 64×64), Apple touch icon (`apple-icon.png`, 180×180), the Open Graph card (`og.png`, 1200×630, rebuilt from `og.html`) and the Person JSON-LD `image`. Live checks in Chrome on `/`, `/about` and `/contact` confirmed every portrait renders (640×640 `/portrait.webp`), the head references `/icon.png` and `/apple-icon.png`, JSON-LD `image` is `https://emteyajuddinmolla.freedev.app/portrait.webp`, and `/portrait.webp`, `/icon.png`, `/apple-icon.png` and `/og.png` return `200`. Uploaded images were read back from FTP and matched the local pixels (the host re-encodes WebP/PNG).
 
 **Contact API + mirror — `https://emteyaj-portfolio.vercel.app`:**
 
@@ -260,13 +263,13 @@ The test suite covers:
 
 ## Project visuals pipeline
 
-The concept-project screenshots and Open Graph image are original, hand-built HTML/CSS/SVG mockups — no stock photos or external assets. Sources live in `scripts/mockups/`.
+The concept-project screenshots, Open Graph card and icons are built from original, hand-built HTML/CSS/SVG mockups plus the portrait photo in `scripts/mockups/assets/portrait.png` (the LinkedIn profile photo) — no stock images or hotlinked assets. Sources live in `scripts/mockups/`.
 
 To rebuild images after editing a mockup:
 
 1. Serve the mockups locally: `python3 -m http.server 8787 --bind 127.0.0.1` from `scripts/mockups`.
 2. Capture each page at **1440×900** (and `og.html` at **1200×630**) into `scripts/mockups/captures/` with the expected file names (e.g. `ledgerly-dashboard.png`, `og.png`). Captures are git-ignored.
-3. Run `node scripts/build-assets.mjs` — it writes `public/images/projects/*.webp`, `public/og.png` and `public/apple-icon.png`.
+3. Run `node scripts/build-assets.mjs` — it writes `public/portrait.webp`, `src/app/icon.png`, `src/app/apple-icon.png`, `public/images/projects/*.webp` and `public/og.png`.
 
 `sharp` is a dev dependency used only by this script. The `og.html` mockup shows `emteyajuddinmolla.freedev.app` in its footer, matching the live canonical origin.
 
@@ -288,7 +291,7 @@ To rebuild images after editing a mockup:
 
 - Account `if0_43492004`, domain `emteyajuddinmolla.freedev.app`, document root `htdocs`.
 - FTP/SFTP host `ftpupload.net` (port 21 FTP); credentials are not stored in this repository.
-- Contents: the files from `npm run build:static` → `out/` (83 files, ~3.7 MB), uploaded into `htdocs` including dotfiles (`.htaccess`, `_next/static/.htaccess`). `out/` is git-ignored and is **not** committed.
+- Contents: the files from `npm run build:static` → `out/` (84 files, ~3.9 MB), uploaded into `htdocs` including dotfiles (`.htaccess`, `_next/static/.htaccess`). `out/` is git-ignored and is **not** committed.
 - The old Jibantala Al-Huda Mission school site that previously lived in `htdocs` was backed up outside the repository and replaced.
 
 ### Updating the static site

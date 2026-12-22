@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Check } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { Button } from "@/components/ui/Button";
@@ -22,10 +23,16 @@ export function Hero() {
           <div className="max-w-2xl">
             <div className="flex animate-rise-in flex-wrap items-center gap-x-4 gap-y-3">
               {availability.available ? (
-                <span className="inline-flex items-center gap-2 rounded-full border border-success/20 bg-success/[0.06] py-1.5 pl-2.5 pr-3 text-[0.8125rem] font-medium text-success">
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-50" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+                <span className="inline-flex items-center gap-2 rounded-full border border-success/20 bg-success/[0.06] py-1.5 pl-1.5 pr-3 text-[0.8125rem] font-medium text-success">
+                  <span className="relative flex h-6 w-6 shrink-0" aria-hidden="true">
+                    <Image
+                      src={siteConfig.portrait}
+                      alt=""
+                      width={48}
+                      height={48}
+                      className="h-6 w-6 rounded-full object-cover"
+                    />
+                    <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-paper" />
                   </span>
                   {availability.label}
                 </span>

@@ -23,10 +23,10 @@
   .wrap { position: absolute; inset: 0; padding: 58px 72px 52px; display: flex; flex-direction: column; }
   .top { display: flex; align-items: center; gap: 14px; }
   .mark {
-    width: 46px; height: 46px; border-radius: 12px; background: #14161a; display: flex; align-items: center; justify-content: center;
-    color: #fff; font-family: "Inter Tight"; font-weight: 700; font-size: 23px; letter-spacing: -0.04em; position: relative;
+    width: 48px; height: 48px; border-radius: 13px; object-fit: cover; display: block;
+    border: 2px solid #fff; background: #4f5e7a;
+    box-shadow: 0 0 0 1px #e4e4de, 0 6px 14px rgba(20,22,26,.16);
   }
-  .mark i { position: absolute; right: 8px; bottom: 8px; width: 7px; height: 7px; border-radius: 50%; background: #6366f1; }
   .top-text strong { display: block; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
   .top-text span { display: block; font-family: "JetBrains Mono"; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #686e7a; margin-top: 2px; }
   .middle { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
@@ -79,7 +79,7 @@
   <div class="glow"></div>
   <div class="wrap">
     <div class="top">
-      <div class="mark">E<i></i></div>
+      <img class="mark" src="assets/portrait.png" alt="" />
       <div class="top-text">
         <strong>Emteyaj Uddin Molla</strong>
         <span>Full-stack web developer</span>

@@ -127,6 +127,7 @@ describe("structured data", () => {
     expect(person.jobTitle).toBe(siteConfig.role);
     expect(person.email).toBe(`mailto:${siteConfig.email}`);
     expect(person.url).toBe(siteConfig.url);
+    expect(person.image).toBe(`${siteConfig.url}${siteConfig.portrait}`);
     expect(person.knowsAbout).toEqual(skillCategories.flatMap((category) => category.items));
 
     const socials = [siteConfig.socials.github, siteConfig.socials.linkedin].filter(Boolean);

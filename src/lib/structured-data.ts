@@ -18,6 +18,7 @@ export function personGraphJsonLd() {
         email: `mailto:${siteConfig.email}`,
         jobTitle: siteConfig.role,
         description: siteConfig.seo.description,
+        image: absoluteUrl(siteConfig.portrait),
         knowsAbout: skillCategories.flatMap((category) => category.items),
         ...(sameAs.length > 0 ? { sameAs } : {}),
       },

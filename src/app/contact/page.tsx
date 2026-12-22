@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Suspense } from "react";
 import { Mail } from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
@@ -55,13 +56,30 @@ export default function ContactPage() {
       <section className="container py-14 md:py-20">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
+            <div className="flex items-center gap-4">
+              <Image
+                src={siteConfig.portrait}
+                alt={`Portrait of ${siteConfig.name}`}
+                width={128}
+                height={128}
+                sizes="56px"
+                className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-1 ring-line"
+              />
+              <div>
+                <p className="font-display text-lg font-semibold tracking-tight text-ink">
+                  {siteConfig.name}
+                </p>
+                <p className="mt-0.5 text-sm text-muted">{siteConfig.role}</p>
+              </div>
+            </div>
+
             {siteConfig.availability.available ? (
-              <Badge tone="success" dot>
+              <Badge tone="success" dot className="mt-4">
                 {siteConfig.availability.label}
               </Badge>
             ) : null}
 
-            <h2 className="mt-6 text-display-sm text-ink">Direct contact</h2>
+            <h2 className="mt-5 text-display-sm text-ink">Direct contact</h2>
             <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-ink-soft">
               Prefer to skip the form? Email me with a few lines about your project, timeline and
               budget and I&apos;ll reply from there.
